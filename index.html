@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <!-- Essa linha faz o site ficar certinho no celular -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Checklist do Salão de Festas</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header>
+    <h1>🎉 Salão de Festas</h1>
+    <p>Checklist de conferência dos itens</p>
+  </header>
+
+  <main>
+    <!-- Dados de quem está usando o salão -->
+    <section class="card">
+      <h2>Dados da conferência</h2>
+
+      <div class="tipo">
+        <label><input type="radio" name="tipo" value="Entrega" checked> Entrega (antes da festa)</label>
+        <label><input type="radio" name="tipo" value="Devolução"> Devolução (depois da festa)</label>
+      </div>
+
+      <label class="campo">Morador responsável
+        <input type="text" id="morador" placeholder="Nome">
+      </label>
+      <label class="campo">Apartamento
+        <input type="text" id="apto" placeholder="Ex: 302 Bloco B">
+      </label>
+      <label class="campo">Data
+        <input type="date" id="data">
+      </label>
+    </section>
+
+    <!-- Barra de progresso -->
+    <section class="card progresso-card">
+      <div class="progresso-texto">
+        <span id="progresso-label">0 de 0 itens conferidos</span>
+      </div>
+      <div class="barra"><div class="barra-preenchida" id="barra"></div></div>
+    </section>
+
+    <!-- A lista de itens é criada pelo JavaScript (script.js) aqui dentro -->
+    <div id="lista"></div>
+
+    <section class="card">
+      <h2>Observações</h2>
+      <textarea id="obs" rows="4" placeholder="Algo quebrado, sujo, faltando..."></textarea>
+    </section>
+
+    <div class="botoes">
+      <button id="btn-whatsapp" class="btn btn-verde">📲 Enviar relatório pelo WhatsApp</button>
+      <button id="btn-limpar" class="btn btn-cinza">🗑️ Começar nova conferência</button>
+    </div>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>

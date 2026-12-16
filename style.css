@@ -1,0 +1,124 @@
+/* ===== Cores usadas no site (mude aqui pra trocar o visual todo) ===== */
+:root {
+  --fundo: #f4f6f8;
+  --card: #ffffff;
+  --texto: #1f2933;
+  --texto-claro: #6b7785;
+  --principal: #3b5bdb;
+  --ok: #2f9e44;
+  --falta: #e03131;
+  --borda: #dde3ea;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background: var(--fundo);
+  color: var(--texto);
+}
+
+header {
+  background: var(--principal);
+  color: white;
+  padding: 24px 16px;
+  text-align: center;
+}
+header h1 { margin: 0; font-size: 1.6rem; }
+header p  { margin: 4px 0 0; opacity: 0.85; }
+
+main {
+  max-width: 600px;     /* no computador não fica esticado demais */
+  margin: 0 auto;
+  padding: 16px;
+}
+
+.card {
+  background: var(--card);
+  border-radius: 12px;
+  padding: 16px;
+  margin-bottom: 16px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+}
+.card h2 { margin: 0 0 12px; font-size: 1.1rem; }
+
+/* ===== Campos de formulário ===== */
+.campo {
+  display: block;
+  margin-bottom: 12px;
+  font-size: 0.9rem;
+  color: var(--texto-claro);
+}
+.campo input, textarea {
+  display: block;
+  width: 100%;
+  margin-top: 4px;
+  padding: 10px;
+  font-size: 1rem;
+  border: 1px solid var(--borda);
+  border-radius: 8px;
+  font-family: inherit;
+}
+.tipo { display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px; }
+.tipo label { font-size: 1rem; }
+
+/* ===== Barra de progresso ===== */
+.progresso-card { position: sticky; top: 0; z-index: 10; }
+.progresso-texto { margin-bottom: 8px; font-weight: 600; }
+.barra { background: var(--borda); border-radius: 99px; height: 10px; overflow: hidden; }
+.barra-preenchida { background: var(--ok); height: 100%; width: 0%; transition: width 0.3s; }
+
+/* ===== Itens do checklist ===== */
+.item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--borda);
+}
+.item:last-child { border-bottom: none; }
+
+.item-nome { flex: 1; }
+.item-nome small { display: block; color: var(--texto-claro); }
+
+.item.ok .item-nome strong    { color: var(--ok); }
+.item.falta .item-nome strong { color: var(--falta); }
+
+/* Botões "Tem" e "Falta" */
+.escolha { display: flex; gap: 6px; }
+.escolha button {
+  padding: 10px 12px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  border-radius: 8px;
+  cursor: pointer;
+  background: white;
+  transition: all 0.15s;
+}
+/* Antes de escolher: só a borda colorida */
+.btn-tem   { border: 2px solid var(--ok);    color: var(--ok); }
+.btn-falta { border: 2px solid var(--falta); color: var(--falta); }
+
+/* Depois de escolher: o botão escolhido fica preenchido */
+.item.ok .btn-tem      { background: var(--ok);    color: white; }
+.item.falta .btn-falta { background: var(--falta); color: white; }
+
+/* O outro botão fica apagadinho */
+.item.ok .btn-falta,
+.item.falta .btn-tem { opacity: 0.35; }
+
+/* ===== Botões finais ===== */
+.botoes { display: flex; flex-direction: column; gap: 10px; margin-bottom: 40px; }
+.btn {
+  padding: 14px;
+  font-size: 1rem;
+  font-weight: 600;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  color: white;
+}
+.btn-verde { background: #25d366; }
+.btn-cinza { background: #868e96; }

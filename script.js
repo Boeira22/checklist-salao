@@ -47,6 +47,7 @@ const CHAVE_SALVAR = "checklist-salao-v2"; // mudei pra v2 porque o formato dos 
 
 // Estado = tudo que o usuário preencheu.
 // Cada item fica "ok" (tem tudo) ou "falta". Ex: { "Copos": "ok", "Facas": "falta" }
+// Quantos faltam fica em "faltas". Ex: { "Facas": 3 }
 let estado = carregar();
 
 // ---------------------------------------------------------------------
@@ -86,6 +87,12 @@ function criarItem(item) {
     <div class="escolha">
       <button type="button" class="btn-tem">✔ Tem</button>
       <button type="button" class="btn-falta">✖ Falta</button>
+    </div>
+    <div class="contador" hidden>
+      <span>Quantos faltam?</span>
+      <button type="button" class="btn-menos" aria-label="Tirar um">−</button>
+      <output class="contador-numero"></output>
+      <button type="button" class="btn-mais" aria-label="Adicionar um">+</button>
     </div>`;
 
   // Clicar de novo no mesmo botão desmarca (volta a "não conferido")
@@ -95,12 +102,24 @@ function criarItem(item) {
     } else {
       estado.itens[item.nome] = valor;
     }
+    delete estado.faltas[item.nome]; // mudou a escolha: a contagem recomeça do 1
     pintar(linha, item);
     salvar();
   };
 
   linha.querySelector(".btn-tem").onclick = () => escolher("ok");
   linha.querySelector(".btn-falta").onclick = () => escolher("falta");
+
+  // Botões + e −: nunca passa do total do salão nem fica menor que 1
+  const somar = (n) => {
+    const novo = quantosFaltam(item) + n;
+    if (novo < 1 || novo > item.qtd) return;
+    estado.faltas[item.nome] = novo;
+    pintar(linha, item);
+    salvar();
+  };
+  linha.querySelector(".btn-mais").onclick = () => somar(1);
+  linha.querySelector(".btn-menos").onclick = () => somar(-1);
 
   pintar(linha, item);
   return linha;
@@ -111,12 +130,24 @@ function pintar(linha, item) {
   const s = status(item);
   linha.classList.toggle("ok", s === "ok");
   linha.classList.toggle("falta", s === "falta");
+
+  // O contador só aparece em "Falta", e só se o item tem quantidade
+  const faltam = quantosFaltam(item);
+  linha.querySelector(".contador").hidden = !(s === "falta" && item.qtd);
+  linha.querySelector(".contador-numero").textContent = faltam;
+  linha.querySelector(".btn-menos").disabled = faltam <= 1;
+  linha.querySelector(".btn-mais").disabled = faltam >= item.qtd;
   atualizarProgresso();
 }
 
 // Diz se o item está "ok", "falta" ou "pendente" (ainda não conferido)
 function status(item) {
   return estado.itens[item.nome] || "pendente";
+}
+
+// Quantas unidades faltam (começa em 1 quando a pessoa toca em "Falta")
+function quantosFaltam(item) {
+  return estado.faltas[item.nome] || 1;
 }
 
 function todosItens() {
@@ -146,7 +177,8 @@ function salvar() {
 
 function carregar() {
   const salvo = localStorage.getItem(CHAVE_SALVAR);
-  return salvo ? JSON.parse(salvo) : { itens: {} };
+  // O "faltas: {}" serve pra quem tem dados salvos de antes do contador existir
+  return { itens: {}, faltas: {}, ...(salvo ? JSON.parse(salvo) : {}) };
 }
 
 // Data de hoje no formato "2026-12-31", no horário do próprio celular.
@@ -198,8 +230,10 @@ function enviarWhatsApp() {
   } else {
     texto += `*Itens com falta:*\n`;
     faltando.forEach((item) => {
-      const qtd = item.qtd ? ` (de ${item.qtd})` : "";
-      texto += `- ${item.nome}${qtd}\n`;
+      // Ex: "- 3x Pratos (de 50)". Item sem quantidade sai só o nome.
+      texto += item.qtd
+        ? `- ${quantosFaltam(item)}x ${item.nome} (de ${item.qtd})\n`
+        : `- ${item.nome}\n`;
     });
   }
 
@@ -238,7 +272,7 @@ function limpar() {
   localStorage.removeItem(CHAVE_SALVAR);
   mostrarErroNome(false);
   document.getElementById("ajuda-whatsapp").hidden = true;
-  estado = { itens: {} };
+  estado = { itens: {}, faltas: {} };
   preencherCampos();
   desenharLista();
 }

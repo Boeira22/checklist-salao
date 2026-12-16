@@ -38,6 +38,10 @@ const CATEGORIAS = [
   },
 ];
 
+// Em qual aparelho o site está aberto?
+const EH_IPHONE = /iPhone|iPad|iPod/.test(navigator.userAgent);
+const EH_ANDROID = /Android/.test(navigator.userAgent);
+
 // Nome da "gaveta" onde o navegador guarda o progresso
 const CHAVE_SALVAR = "checklist-salao-v2"; // mudei pra v2 porque o formato dos dados mudou
 
@@ -145,11 +149,20 @@ function carregar() {
   return salvo ? JSON.parse(salvo) : { itens: {} };
 }
 
+// Data de hoje no formato "2026-12-31", no horário do próprio celular.
+// (toISOString() usa o horário de Londres: depois das 21h aqui já daria o dia seguinte!)
+function hoje() {
+  const d = new Date();
+  const mes = String(d.getMonth() + 1).padStart(2, "0");
+  const dia = String(d.getDate()).padStart(2, "0");
+  return `${d.getFullYear()}-${mes}-${dia}`;
+}
+
 function preencherCampos() {
   document.getElementById("morador").value = estado.morador || "";
   document.getElementById("apto").value = estado.apto || "";
   // Se não tiver data salva, coloca a de hoje
-  document.getElementById("data").value = estado.data || new Date().toISOString().slice(0, 10);
+  document.getElementById("data").value = estado.data || hoje();
   document.getElementById("obs").value = estado.obs || "";
   if (estado.tipo) {
     document.querySelector(`input[name="tipo"][value="${estado.tipo}"]`).checked = true;
@@ -161,41 +174,106 @@ function preencherCampos() {
 // ---------------------------------------------------------------------
 function enviarWhatsApp() {
   salvar();
+
+  // Sem nome não envia: mostra o aviso e leva a pessoa até o campo
+  if (!estado.morador.trim()) {
+    const campo = document.getElementById("morador");
+    mostrarErroNome(true);
+    campo.focus({ preventScroll: true });
+    campo.scrollIntoView({ block: "center" });
+    return;
+  }
+
   const itens = todosItens();
   const faltando = itens.filter((i) => status(i) === "falta");
   const pendentes = itens.filter((i) => status(i) === "pendente");
 
   const dataBR = estado.data ? estado.data.split("-").reverse().join("/") : "";
+  // Sem emojis aqui de propósito: o link do WhatsApp troca eles por "�"
   let texto = `*Checklist Salão de Festas - ${estado.tipo}*\n`;
   texto += `Morador: ${estado.morador || "-"}\nApto: ${estado.apto || "-"}\nData: ${dataBR}\n\n`;
 
   if (faltando.length === 0) {
-    texto += `✅ Todos os itens conferidos estão completos.\n`;
+    texto += `Todos os itens conferidos estão completos.\n`;
   } else {
     texto += `*Itens com falta:*\n`;
     faltando.forEach((item) => {
       const qtd = item.qtd ? ` (de ${item.qtd})` : "";
-      texto += `❌ ${item.nome}${qtd}\n`;
+      texto += `- ${item.nome}${qtd}\n`;
     });
   }
 
   // Avisa se a pessoa esqueceu de conferir algum item
   if (pendentes.length > 0) {
-    texto += `\n⚠️ *Não conferidos:* ${pendentes.map((i) => i.nome).join(", ")}\n`;
+    texto += `\n*Não conferidos:* ${pendentes.map((i) => i.nome).join(", ")}\n`;
   }
 
   if (estado.obs) texto += `\n*Observações:*\n${estado.obs}\n`;
 
-  // wa.me abre o WhatsApp e deixa a pessoa escolher pra quem mandar
-  window.open(`https://wa.me/?text=${encodeURIComponent(texto)}`, "_blank");
+  abrirWhatsApp(encodeURIComponent(texto));
+}
+
+// Abre o WhatsApp com a mensagem pronta; a pessoa escolhe pra quem mandar
+function abrirWhatsApp(texto) {
+  // Plano B: se nada abrir, aparece um link embaixo do botão
+  document.getElementById("link-whatsapp").href = `https://api.whatsapp.com/send?text=${texto}`;
+  document.getElementById("ajuda-whatsapp").hidden = false;
+
+  if (EH_IPHONE || EH_ANDROID) {
+    // "whatsapp://" abre o aplicativo direto, sem passar por outra página
+    window.location.href = `whatsapp://send?text=${texto}`;
+  } else {
+    // No computador, abre o WhatsApp Web
+    window.open(`https://web.whatsapp.com/send?text=${texto}`, "_blank");
+  }
+}
+
+function mostrarErroNome(mostrar) {
+  document.getElementById("erro-nome").hidden = !mostrar;
+  document.getElementById("morador").classList.toggle("com-erro", mostrar);
 }
 
 function limpar() {
   if (!confirm("Apagar tudo e começar uma nova conferência?")) return;
   localStorage.removeItem(CHAVE_SALVAR);
+  mostrarErroNome(false);
+  document.getElementById("ajuda-whatsapp").hidden = true;
   estado = { itens: {} };
   preencherCampos();
   desenharLista();
+}
+
+// ---------------------------------------------------------------------
+//  Ícone na tela inicial do celular
+//  - Android: o navegador avisa que dá pra instalar, e a gente guarda esse
+//    aviso pra usar quando a pessoa tocar no botão.
+//  - iPhone: a Apple não deixa o site instalar sozinho, então mostramos os passos.
+// ---------------------------------------------------------------------
+let avisoInstalar = null;
+
+window.addEventListener("beforeinstallprompt", (evento) => {
+  evento.preventDefault();
+  avisoInstalar = evento;
+});
+
+window.addEventListener("appinstalled", () => {
+  document.getElementById("instalar").hidden = true;
+});
+
+function prepararInstalacao() {
+  const abriuPeloIcone =
+    window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+  const ehCelular = EH_IPHONE || EH_ANDROID;
+  document.getElementById("instalar").hidden = abriuPeloIcone || !ehCelular;
+}
+
+function instalar() {
+  if (avisoInstalar) {
+    avisoInstalar.prompt();
+    avisoInstalar = null; // cada aviso só pode ser usado uma vez
+    return;
+  }
+  document.getElementById(EH_IPHONE ? "passos-iphone" : "passos-android").hidden = false;
 }
 
 // ---------------------------------------------------------------------
@@ -203,10 +281,13 @@ function limpar() {
 // ---------------------------------------------------------------------
 preencherCampos();
 desenharLista();
+prepararInstalacao();
 
 ["morador", "apto", "data", "obs"].forEach((id) => {
   document.getElementById(id).addEventListener("input", salvar);
 });
 document.querySelectorAll('input[name="tipo"]').forEach((r) => r.addEventListener("change", salvar));
+document.getElementById("morador").addEventListener("input", () => mostrarErroNome(false));
+document.getElementById("btn-instalar").onclick = instalar;
 document.getElementById("btn-whatsapp").onclick = enviarWhatsApp;
 document.getElementById("btn-limpar").onclick = limpar;

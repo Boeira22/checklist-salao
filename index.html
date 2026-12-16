@@ -4,17 +4,43 @@
   <meta charset="UTF-8">
   <!-- Essa linha faz o site ficar certinho no celular -->
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Checklist do Salão de Festas</title>
+  <title>Salão de Festas B1</title>
+  <!-- Ícone e nome que aparecem na tela inicial do celular -->
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icone-192.png">
+  <link rel="apple-touch-icon" href="icone-180.png">
+  <meta name="apple-mobile-web-app-title" content="Salão B1">
+  <meta name="theme-color" content="#3b5bdb">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
   <header>
-    <h1>🎉 Salão de Festas</h1>
+    <h1>🎉 Salão de Festas B1</h1>
     <p>Checklist de conferência dos itens</p>
   </header>
 
   <main>
+    <!-- Só aparece no celular, e some quando o site já foi aberto pelo ícone -->
+    <section class="card" id="instalar" hidden>
+      <button type="button" id="btn-instalar" class="btn btn-azul">📱 Colocar ícone na tela do celular</button>
+      <div id="passos-iphone" class="passos" hidden>
+        <p>No iPhone são 3 toques:</p>
+        <ol>
+          <li>Toque em <strong>Compartilhar</strong>, o quadrado com uma seta para cima (se não aparecer, toque antes nos <strong>três pontinhos</strong>)</li>
+          <li>Desça a lista e toque em <strong>Adicionar à Tela de Início</strong></li>
+          <li>Toque em <strong>Adicionar</strong></li>
+        </ol>
+      </div>
+      <div id="passos-android" class="passos" hidden>
+        <p>Neste celular são 2 toques:</p>
+        <ol>
+          <li>Toque no <strong>menu</strong> do navegador (três pontinhos ou três risquinhos)</li>
+          <li>Toque em <strong>Adicionar à tela inicial</strong> ou <strong>Instalar</strong></li>
+        </ol>
+      </div>
+    </section>
+
     <!-- Dados de quem está usando o salão -->
     <section class="card">
       <h2>Dados da conferência</h2>
@@ -27,8 +53,9 @@
       <label class="campo">Morador responsável
         <input type="text" id="morador" placeholder="Nome">
       </label>
+      <p class="erro" id="erro-nome" role="alert" hidden>⚠️ Escreva seu nome antes de enviar.</p>
       <label class="campo">Apartamento
-        <input type="text" id="apto" placeholder="Ex: 302 Bloco B">
+        <input type="text" id="apto" placeholder="Ex: 203">
       </label>
       <label class="campo">Data
         <input type="date" id="data">
@@ -53,6 +80,7 @@
 
     <div class="botoes">
       <button id="btn-whatsapp" class="btn btn-verde">📲 Enviar relatório pelo WhatsApp</button>
+      <p class="ajuda" id="ajuda-whatsapp" hidden>O WhatsApp não abriu? <a id="link-whatsapp" href="#" target="_blank" rel="noopener">Toque aqui</a></p>
       <button id="btn-limpar" class="btn btn-cinza">🗑️ Começar nova conferência</button>
     </div>
   </main>

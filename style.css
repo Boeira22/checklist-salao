@@ -122,3 +122,15 @@ main {
 }
 .btn-verde { background: #25d366; }
 .btn-cinza { background: #868e96; }
+
+.btn-azul { background: var(--principal); width: 100%; }
+
+/* ===== Avisos ===== */
+.erro { margin: -4px 0 12px; color: var(--falta); font-weight: 600; }
+.campo input.com-erro { border: 2px solid var(--falta); }
+.ajuda { margin: 0; text-align: center; }
+.ajuda a { color: var(--principal); font-weight: 600; }
+
+/* ===== Passos pra colocar o ícone no celular ===== */
+.passos p { margin: 16px 0 8px; font-weight: 600; }
+.passos ol { margin: 0; padding-left: 1.4em; line-height: 1.6; }

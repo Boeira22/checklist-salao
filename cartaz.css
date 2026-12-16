@@ -1,0 +1,58 @@
+/* Cartaz pra imprimir em folha A4 e colar no salão */
+@page { size: A4 portrait; margin: 0; }
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  padding: 24px;
+  background: #f4f6f8;
+  color: #1f2933;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  text-align: center;
+}
+
+.folha {
+  width: 210mm;
+  max-width: 100%;
+  min-height: 296mm;
+  margin: 0 auto;
+  padding: 20mm 15mm;
+  background: white;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+}
+
+h1 { margin: 0; font-size: 42pt; line-height: 1.1; color: #3b5bdb; }
+.chamada { margin: 4mm 0 0; font-size: 20pt; }
+.qr { width: 110mm; max-width: 100%; }
+
+ol { margin: 0; padding-left: 1.4em; text-align: left; font-size: 18pt; line-height: 1.6; }
+.link { margin: 0; font-size: 13pt; line-height: 1.5; overflow-wrap: anywhere; }
+
+.btn-imprimir {
+  margin-bottom: 16px;
+  padding: 14px 24px;
+  font-size: 1rem;
+  font-weight: 600;
+  color: white;
+  background: #3b5bdb;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+/* No celular, as letras diminuem pra caber na tela */
+@media screen and (max-width: 600px) {
+  h1 { font-size: 26pt; }
+  .chamada, ol { font-size: 14pt; }
+  .folha { min-height: 0; gap: 24px; padding: 24px 16px; }
+}
+
+/* Na hora de imprimir: some o botão e o fundo cinza */
+@media print {
+  body { padding: 0; background: white; }
+  .btn-imprimir { display: none; }
+}

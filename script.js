@@ -3,6 +3,7 @@
 //  -> É AQUI que você edita quando a síndica passar a lista de verdade!
 //  - "qtd": quantos tem no salão (aparece "10 unidades" na tela).
 //    Se o item não tem quantidade (ex: controle do ar), deixe sem "qtd".
+//  - "simNao: true": os botões viram "Sim" e "Não" (ex: luzes funcionando).
 // =====================================================================
 const CATEGORIAS = [
   {
@@ -32,8 +33,8 @@ const CATEGORIAS = [
     nome: "❄️ Equipamentos",
     itens: [
       { nome: "Controle do ar-condicionado" },
-      { nome: "Ar-condicionado funcionando" },
-      { nome: "Luzes funcionando" },
+      { nome: "Ar-condicionado funcionando", simNao: true },
+      { nome: "Luzes funcionando", simNao: true },
     ],
   },
 ];
@@ -79,14 +80,17 @@ function criarItem(item) {
   // Se tem quantidade, mostra "10 unidades" embaixo do nome
   const detalhe = item.qtd ? `<small>${item.qtd} unidades</small>` : "";
 
+  const textoTem = item.simNao ? "Sim" : "Tem";
+  const textoFalta = item.simNao ? "Não" : "Falta";
+
   linha.innerHTML = `
     <div class="item-nome">
       <strong>${item.nome}</strong>
       ${detalhe}
     </div>
     <div class="escolha">
-      <button type="button" class="btn-tem">✔ Tem</button>
-      <button type="button" class="btn-falta">✖ Falta</button>
+      <button type="button" class="btn-tem">✔ ${textoTem}</button>
+      <button type="button" class="btn-falta">✖ ${textoFalta}</button>
     </div>
     <div class="contador" hidden>
       <span>Quantos faltam?</span>
@@ -217,7 +221,8 @@ function enviarWhatsApp() {
   }
 
   const itens = todosItens();
-  const faltando = itens.filter((i) => status(i) === "falta");
+  const faltando = itens.filter((i) => status(i) === "falta" && !i.simNao);
+  const comProblema = itens.filter((i) => status(i) === "falta" && i.simNao);
   const pendentes = itens.filter((i) => status(i) === "pendente");
 
   const dataBR = estado.data ? estado.data.split("-").reverse().join("/") : "";
@@ -225,15 +230,26 @@ function enviarWhatsApp() {
   let texto = `*Checklist Salão de Festas - ${estado.tipo}*\n`;
   texto += `Morador: ${estado.morador || "-"}\nApto: ${estado.apto || "-"}\nData: ${dataBR}\n\n`;
 
-  if (faltando.length === 0) {
+  if (faltando.length === 0 && comProblema.length === 0) {
     texto += `Todos os itens conferidos estão completos.\n`;
-  } else {
+  }
+
+  if (faltando.length > 0) {
     texto += `*Itens com falta:*\n`;
     faltando.forEach((item) => {
       // Ex: "- 3x Pratos (de 50)". Item sem quantidade sai só o nome.
       texto += item.qtd
         ? `- ${quantosFaltam(item)}x ${item.nome} (de ${item.qtd})\n`
         : `- ${item.nome}\n`;
+    });
+  }
+
+  // Itens de Sim/Não marcados com "Não". Ex: "- Luzes funcionando: Não"
+  if (comProblema.length > 0) {
+    if (faltando.length > 0) texto += "\n";
+    texto += `*Com problema:*\n`;
+    comProblema.forEach((item) => {
+      texto += `- ${item.nome}: Não\n`;
     });
   }
 

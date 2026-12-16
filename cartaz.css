@@ -25,12 +25,9 @@ body {
   justify-content: space-between;
 }
 
-h1 { margin: 0; font-size: 42pt; line-height: 1.1; color: #3b5bdb; }
-.chamada { margin: 4mm 0 0; font-size: 20pt; }
-.qr { width: 110mm; max-width: 100%; }
-
-ol { margin: 0; padding-left: 1.4em; text-align: left; font-size: 18pt; line-height: 1.6; }
-.link { margin: 0; font-size: 13pt; line-height: 1.5; overflow-wrap: anywhere; }
+h1 { margin: 0; font-size: 40pt; line-height: 1.15; color: #3b5bdb; }
+.qr { width: 180mm; max-width: 100%; }
+.dica { margin: 0; font-size: 19pt; font-weight: 600; line-height: 1.4; text-wrap: balance; }
 
 .btn-imprimir {
   margin-bottom: 16px;
@@ -47,7 +44,7 @@ ol { margin: 0; padding-left: 1.4em; text-align: left; font-size: 18pt; line-hei
 /* No celular, as letras diminuem pra caber na tela */
 @media screen and (max-width: 600px) {
   h1 { font-size: 26pt; }
-  .chamada, ol { font-size: 14pt; }
+  .dica { font-size: 14pt; }
   .folha { min-height: 0; gap: 24px; padding: 24px 16px; }
 }
 
